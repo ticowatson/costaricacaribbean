@@ -1,0 +1,10 @@
+.hero hero-cocles
+{ background-image: url('costariacaribbean/beach/images/hero_68746d1a31cb1_cocles_hero.jpg');
+  background-size: cover; background-position: center; padding: 100px 0; color: white; text-align: center; }
+.hero.cocles { background-image: url('../beach/images/hero_6874aa46074e3_Mirador manzanillo .jpg'); background-size: cover; background-position: center; padding: 100px 0; color: white; text-align: center; }
+.hero.punta-uva { background-image: url('../beach/images/hero_6874b4b7260c2_Punta Uva.jpg'); background-size: cover; background-position: center; padding: 100px 0; color: white; text-align: center; }
+.hero { background-image: url('../beach/images/hero_68829d329b040_cocles_hero.jpg');
+         background-size: cover; background-position: center; padding: 100px 0; color:
+             white; text-align: center; }
+.hero.playa-chiquita { background-image: url('../beach/images/hero_6882a9750aa75_playa_chiquita.jpg'); background-size: cover; background-position: center; padding: 100px 0; color: white; text-align: center; }
+.hero.bribri{ background-image: url('../beach/images/hero_6882c7816027b_hero_bribri.jpg'); background-size: cover; background-position: center; padding: 100px 0; color: white; text-align: center; }

@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /search.php
+Disallow: /track/
+Disallow: /admin/
+
+Sitemap: https://costaricacaribbean.com/sitemap.xml

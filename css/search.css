@@ -1,0 +1,47 @@
+/* ===========================
+   GLOBAL SEARCH (ALL PAGES)
+   =========================== */
+
+.search-wrap{ max-width: 520px; }
+
+.navbar-search-row{
+  display:flex;
+  justify-content:center;
+}
+
+.mobile-global-search{
+  padding: 12px 0 10px;
+  background: #fff;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.site-search-input{
+  font-size: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+@media (max-width: 991.98px){
+  .search-wrap{ max-width: 100% !important; }
+  .site-search-input{
+    font-size: 18px;
+    padding: 14px 16px;
+  }
+}
+
+.site-search-dropdown{
+  max-height: 420px;
+  overflow: auto;
+}
+
+.site-search-dropdown.show{ display:block; }
+.site-search-dropdown .dropdown-item small{ opacity:.75; }
+.site-search-dropdown .group-title{
+  font-weight:700;
+  padding:.35rem .75rem;
+  opacity:.85;
+}
+.site-search-dropdown .divider{
+  border-top:1px solid rgba(0,0,0,.08);
+  margin:.25rem 0;
+}

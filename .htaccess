@@ -1,0 +1,151 @@
+# ===============================
+# ENABLE REWRITE ENGINE
+# ===============================
+RewriteEngine On
+
+RewriteCond %{THE_REQUEST} \s/beach/beach\.php\?slug=([a-zA-Z0-9\-]+) [NC]
+RewriteRule ^ /beaches/%1? [R=301,L]
+
+#RewriteCond %{HTTPS} !=on
+#RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+#RewriteCond %{HTTP_HOST} ^www\.costaricacaribbean\.com$ [NC]
+#RewriteRule ^ https://costaricacaribbean.com%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+
+# -------------------------------
+# PRETTY URL ROUTES
+# -------------------------------
+# Search
+RewriteRule ^search/?$ search.php [L,QSA]
+
+# Services
+RewriteRule ^services/([a-z0-9-]+)/?$ service_detail.php?slug=$1 [L,QSA]
+
+# Restaurants
+RewriteRule ^restaurants/([a-z0-9-]+)/?$ restaurant_detail.php?slug=$1 [L,QSA]
+
+
+# Activity slugs
+RewriteRule ^activities/([a-z0-9-]+)/?$ activity_detail.php?slug=$1 [L,QSA]
+
+
+RewriteRule ^beaches/([a-z0-9-]+)/?$ beach/beach.php?slug=$1 [L,QSA]
+
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# ===============================
+# GZIP COMPRESSION
+# ===============================
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ===============================
+# BROWSER CACHING
+# ===============================
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # IMAGES
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/jpg  "access plus 6 months"
+  ExpiresByType image/png  "access plus 6 months"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/gif  "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+
+  # FONTS
+  ExpiresByType font/ttf   "access plus 6 months"
+  ExpiresByType font/otf   "access plus 6 months"
+  ExpiresByType font/woff  "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 6 months"
+
+  # CSS & JS
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+
+  # Default
+  ExpiresDefault "access plus 7 days"
+</IfModule>
+
+# ===============================
+# CACHE CONTROL
+# ===============================
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$">
+    Header set Cache-Control "public, max-age=15552000, immutable"
+  </FilesMatch>
+</IfModule>
+# ===============================
+# ENABLE REWRITE ENGINE
+# ===============================
+RewriteEngine On
+
+RewriteCond %{THE_REQUEST} \s/beach/beach\.php\?slug=([a-zA-Z0-9\-]+) [NC]
+RewriteRule ^ /beaches/%1? [R=301,L]
+
+# ===============================
+# CANONICAL DOMAIN + HTTPS
+# ===============================
+
+#RewriteCond %{HTTPS} !=on
+#RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+#RewriteCond %{HTTP_HOST} ^www\.costaricacaribbean\.com$ [NC]
+#RewriteRule ^ https://costaricacaribbean.com%{REQUEST_URI} [R=301,L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# -------------------------------
+# PRETTY URL ROUTES
+# -------------------------------
+RewriteRule ^search/?$ search.php [L,QSA]
+RewriteRule ^services/([a-z0-9-]+)/?$ service_detail.php?slug=$1 [L,QSA]
+RewriteRule ^restaurants/([a-z0-9-]+)/?$ restaurant_detail.php?slug=$1 [L,QSA]
+RewriteRule ^activities/([a-z0-9-]+)/?$ activity_detail.php?slug=$1 [L,QSA]
+RewriteRule ^beaches/([a-z0-9-]+)/?$ beach/beach.php?slug=$1 [L,QSA]
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# ===============================
+# GZIP COMPRESSION
+# ===============================
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ===============================
+# BROWSER CACHING
+# ===============================
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/jpg  "access plus 6 months"
+  ExpiresByType image/png  "access plus 6 months"
+  ExpiresByType image/webp "access plus 6 months"
+  ExpiresByType image/gif  "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+  ExpiresByType font/ttf   "access plus 6 months"
+  ExpiresByType font/otf   "access plus 6 months"
+  ExpiresByType font/woff  "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 6 months"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresDefault "access plus 7 days"
+</IfModule>
+
+# ===============================
+# CACHE CONTROL
+# ===============================
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|otf)$">
+    Header set Cache-Control "public, max-age=15552000, immutable"
+  </FilesMatch>
+</IfModule>
