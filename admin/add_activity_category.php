@@ -15,21 +15,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $is_active   = (int)($_POST['is_active'] ?? 1);
 
     // handle main image upload
-    $main_image = '';
-    if (!empty($_FILES['main_image']['name'])) {
-        $upload_dir = '../uploads/activity_categories/';
-        if (!is_dir($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
-        }
+$main_image = '';
+if (!empty($_FILES['main_image']['name'])) {
+    $upload_dir = __DIR__ . '/../uploads/activity_categories/';
 
-        $filename = time() . '_' . basename($_FILES['main_image']['name']);
-        $target   = $upload_dir . $filename;
-        if (move_uploaded_file($_FILES['main_image']['tmp_name'], $target)) {
-            // store path relative to admin root
-            $main_image = 'uploads/activity_categories/' . $filename;
-        }
+    if (!is_dir($upload_dir)) {
+        mkdir($upload_dir, 0755, true);
     }
 
+    $original_name = basename($_FILES['main_image']['name']);
+    $safe_name = preg_replace('/[^A-Za-z0-9._-]/', '_', $original_name);
+    $filename = time() . '_' . $safe_name;
+    $target = $upload_dir . $filename;
+
+    if (move_uploaded_file($_FILES['main_image']['tmp_name'], $target)) {
+        $main_image = 'uploads/activity_categories/' . $filename;
+    } else {
+        die('Image upload failed.');
+    }
+}
     $sql = "INSERT INTO activity_categories (name, slug, main_image, short_description, is_active, display_order)
             VALUES ('$name', '$slug', '$main_image', '$short_desc', '$is_active', '$order')";
 

@@ -90,7 +90,7 @@ if ($id === 0 && $existing_user_id > 0) {
 if ($user_id <= 0) {
     $userWhatsapp  = $whatsapp;
     $userPhone     = $phone;
-    $role          = 'partner';
+    $role          = 'business_owner';
     $userStatus    = 'active';
     $country       = 'CR';
     $language      = 'es';

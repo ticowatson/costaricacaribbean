@@ -324,9 +324,48 @@ $stmt->bind_param(
 
 $stmt->execute();
 $stmt->close();
-
+$id = $conn->insert_id;
   $msg = "Activity created successfully.";
 }
+// ---- SAVE BEACH LINKS ----
+$beach_ids = $_POST['beach_ids'] ?? [];
 
+// Clear old links
+$conn->query("DELETE FROM activity_beach_links WHERE activity_id = " . (int)$id);
+
+// Insert new links
+if (!empty($beach_ids)) {
+  $stmtBeach = $conn->prepare("INSERT INTO activity_beach_links (activity_id, beach_id) VALUES (?, ?)");
+
+  foreach ($beach_ids as $bid) {
+    $bid = (int)$bid;
+    if ($bid > 0) {
+      $stmtBeach->bind_param("ii", $id, $bid);
+      $stmtBeach->execute();
+    }
+  }
+
+  $stmtBeach->close();
+}
+// ---- SAVE BEACH LINKS ----
+$beach_ids = $_POST['beach_ids'] ?? [];
+
+// Clear old links
+$conn->query("DELETE FROM activity_beach_links WHERE activity_id = " . (int)$id);
+
+// Insert new links
+if (!empty($beach_ids)) {
+  $stmtBeach = $conn->prepare("INSERT INTO activity_beach_links (activity_id, beach_id) VALUES (?, ?)");
+
+  foreach ($beach_ids as $bid) {
+    $bid = (int)$bid;
+    if ($bid > 0) {
+      $stmtBeach->bind_param("ii", $id, $bid);
+      $stmtBeach->execute();
+    }
+  }
+
+  $stmtBeach->close();
+}
 header("Location: admin_activities.php?msg=" . urlencode($msg));
 exit;

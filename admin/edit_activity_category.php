@@ -12,13 +12,23 @@ $current_image = $_POST['current_image'] ?? '';
 $imagePath = $current_image;
 
 if (!empty($_FILES['main_image']['name'])) {
-    $uploadDir = '../uploads/activities/';
-    if (!is_dir($uploadDir)) mkdir($uploadDir, 0777, true);
-    $fname = time() . '_' . basename($_FILES['main_image']['name']);
-    $target = $uploadDir . $fname;
-    if (move_uploaded_file($_FILES['main_image']['tmp_name'], $target)) {
-        $imagePath = 'uploads/activities/' . $fname;
-    }
+$uploadDir = __DIR__ . '/../uploads/activity_categories/';
+
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0755, true);
+}
+
+$original_name = basename($_FILES['main_image']['name']);
+$safe_name = preg_replace('/[^A-Za-z0-9._-]/', '_', $original_name);
+$fname = time() . '_' . $safe_name;
+
+$target = $uploadDir . $fname;
+
+if (move_uploaded_file($_FILES['main_image']['tmp_name'], $target)) {
+    $imagePath = 'uploads/activity_categories/' . $fname;
+} else {
+    die('Upload failed');
+}
 }
 
 $stmt = $conn->prepare("UPDATE activity_categories

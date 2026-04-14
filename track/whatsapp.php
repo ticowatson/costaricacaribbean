@@ -1,7 +1,35 @@
 <?php
 require_once __DIR__ . '/../connect.php';
 session_start();
+// ==============================
+// BASIC BOT + SPAM PROTECTION
+// ==============================
 
+$ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
+$ref = $_SERVER['HTTP_REFERER'] ?? '';
+$ip  = $_SERVER['REMOTE_ADDR'] ?? '';
+// Only allow requests coming from this site
+if ($ref !== '' && stripos($ref, 'costaricacaribbean.com') === false) {
+    http_response_code(204);
+    exit;
+}
+// 1. Block obvious bots / scanners
+if (preg_match('/bot|crawl|spider|slurp|bing|google|petal|zgrab|scanner|vpn/i', $ua)) {
+    http_response_code(204);
+    exit;
+}
+
+
+// 3. Basic rate limit (per session)
+if (!isset($_SESSION['last_whatsapp_hit'])) {
+    $_SESSION['last_whatsapp_hit'] = time();
+} else {
+    if (time() - $_SESSION['last_whatsapp_hit'] < 3) {
+        http_response_code(204);
+        exit;
+    }
+    $_SESSION['last_whatsapp_hit'] = time();
+}
 /**
  * Toggle debug:
  * - set to true to print phone/redirect and stop
@@ -84,8 +112,7 @@ if ($type === 'service') {
   }
   $row = $res->fetch_assoc();
   $name  = $row['name'] ?? '';
-  $phone = normalize_cr_whatsapp($row['whatsapp'] ?? '');
-
+$phone = normalize_cr_whatsapp($row['whatsapp'] ?? '');
 } elseif ($type === 'platform') {
   $name  = 'CostaRicaCaribbean.com';
   $phone = '50688902444';
@@ -104,7 +131,7 @@ if ($type === 'service') {
   }
   $row = $res->fetch_assoc();
   $name  = $row['title'] ?? '';
- $phone = normalize_cr_whatsapp($row['business_whatsapp'] ?? '');
+ $phone = normalize_cr_whatsapp($row['whatsapp'] ?? '');
 
 } else {
   http_response_code(400);

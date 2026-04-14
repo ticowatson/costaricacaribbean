@@ -1,3 +1,4 @@
+
 <?php
 // admin/admin_activities.php
 session_start();
@@ -32,13 +33,13 @@ $resBea = $conn->query("SELECT id, name FROM beaches ORDER BY name ASC");
 while ($row = $resBea->fetch_assoc()) {
   $beaches[] = $row;
 }
-
 // Fetch activities list
 $sqlAct = "
   SELECT 
     a.*,
     b.name AS business_name,
-    c.name AS category_name,
+  b.whatsapp AS business_whatsapp, 
+   c.name AS category_name,
     (
       SELECT ai.image_url
       FROM activity_images ai
@@ -46,6 +47,11 @@ $sqlAct = "
       ORDER BY ai.sort_order ASC, ai.id ASC
       LIMIT 1
     ) AS hero_image,
+   (
+      SELECT GROUP_CONCAT(abl.beach_id ORDER BY abl.beach_id SEPARATOR ',')
+      FROM activity_beach_links abl
+      WHERE abl.activity_id = a.id
+    ) AS beach_ids,
     COALESCE(qm.scans_month, 0) AS qr_scans_month
   FROM activities a
   LEFT JOIN businesses b ON a.business_id = b.id
@@ -59,6 +65,7 @@ $sqlAct = "
   ) qm ON qm.entity_id = a.id
   ORDER BY a.created_at DESC, a.id DESC
 ";
+
 
 $activities = $conn->query($sqlAct);
 
@@ -297,8 +304,8 @@ data-keywords="<?php echo htmlspecialchars($row['keywords'] ?? '', ENT_QUOTES); 
     data-is_active="<?php echo (int)$row['is_active']; ?>"
     data-display_order="<?php echo (int)$row['display_order']; ?>"
 
-    data-google_maps_url="<?php echo htmlspecialchars($row['google_maps_url'] ?? '', ENT_QUOTES); ?>"
-
+data-google_maps_url="<?php echo htmlspecialchars($row['google_maps_url'] ?? '', ENT_QUOTES); ?>"
+data-beach_ids="<?php echo htmlspecialchars($row['beach_ids'] ?? '', ENT_QUOTES); ?>"
     data-kids_allowed="<?php echo htmlspecialchars((string)($row['kids_allowed'] ?? ''), ENT_QUOTES); ?>"
     data-min_age="<?php echo (int)($row['min_age'] ?? 0); ?>"
     data-max_age="<?php echo (int)($row['max_age'] ?? 0); ?>"
@@ -307,6 +314,7 @@ data-keywords="<?php echo htmlspecialchars($row['keywords'] ?? '', ENT_QUOTES); 
     data-good_for_families="<?php echo (int)($row['good_for_families'] ?? 0); ?>"
     data-good_for_couples="<?php echo (int)($row['good_for_couples'] ?? 0); ?>"
     data-good_for_groups="<?php echo (int)($row['good_for_groups'] ?? 0); ?>"
+data-business_whatsapp="<?php echo htmlspecialchars($row['business_whatsapp'] ?? '', ENT_QUOTES); ?>"
 
     data-languages="<?php echo htmlspecialchars($row['languages'] ?? '', ENT_QUOTES); ?>"
     data-includes_text="<?php echo htmlspecialchars($row['includes_text'] ?? '', ENT_QUOTES); ?>"
@@ -319,8 +327,8 @@ data-keywords="<?php echo htmlspecialchars($row['keywords'] ?? '', ENT_QUOTES); 
     data-instagram_url="<?php echo htmlspecialchars($row['instagram_url'] ?? '', ENT_QUOTES); ?>"
     data-facebook_url="<?php echo htmlspecialchars($row['facebook_url'] ?? '', ENT_QUOTES); ?>"
 data-tiktok_url="<?php echo htmlspecialchars($row['tiktok_url'] ?? '', ENT_QUOTES); ?>"
-     data-show_on_homepage="<?php echo (int)($row['show_on_homepage'] ?? 0); ?>"
-  data-homepage_priority="<?php echo (int)($row['homepage_priority'] ?? 0); ?>"
+data-show_on_homepage="<?php echo (int)($row['show_on_homepage'] ?? 0); ?>"
+data-homepage_priority="<?php echo (int)($row['homepage_priority'] ?? 0); ?>">
 <i class="fa-solid fa-pen-to-square"></i>
 </button>
 
@@ -403,7 +411,10 @@ data-tiktok_url="<?php echo htmlspecialchars($row['tiktok_url'] ?? '', ENT_QUOTE
                             <?php endforeach; ?>
                         </select>
                     </div>
-
+<div class="col-md-6">
+    <label class="form-label fw-semibold">Business WhatsApp</label>
+    <input type="text" name="business_whatsapp" id="activity-business-whatsapp" class="form-control">
+</div>
                     <!-- Category -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
@@ -692,7 +703,8 @@ const keywordsInput = document.getElementById('activity-keywords');
 const slugInput = document.getElementById('activity-slug'); // also missing right now
 
     const titleEl = document.getElementById('activityModalLabel');
-    
+    const businessWhatsappInput = document.getElementById('activity-business-whatsapp');
+
     const idEl = document.getElementById('activity-id');
     const businessEl = document.getElementById('activity-business');
     const categoryEl = document.getElementById('activity-category');
@@ -728,8 +740,11 @@ const importantNotesInput = document.getElementById('activity-important-notes');
     const displayOrderInput = document.getElementById('activity-display-order');
 
 const googleMapsInput = document.getElementById('activity-google-maps');
-
+const beachesSelect = document.getElementById('activity-beaches');
 if (mode === 'create') {
+for (const option of beachesSelect.options) {
+    option.selected = false;
+}
     titleEl.textContent = 'New Activity';
     idEl.value = '';
     setActivityQrUI(''); // ✅ ok
@@ -758,7 +773,7 @@ if (homePriorityInput) homePriorityInput.value = '0';
     if (goodFamiliesInput) goodFamiliesInput.checked = false;
     if (goodCouplesInput) goodCouplesInput.checked = false;
     if (goodGroupsInput) goodGroupsInput.checked = false;
-
+if (businessWhatsappInput) businessWhatsappInput.value = '';
     if (languagesInput) languagesInput.value = '';
     if (includesInput) includesInput.value = '';
     if (excludesInput) excludesInput.value = '';
@@ -841,6 +856,9 @@ if (homePriorityInput) {
     if (importantNotesInput) {
         importantNotesInput.value = button.getAttribute('data-important_notes') || '';
     }
+if (businessWhatsappInput) {
+    businessWhatsappInput.value = button.getAttribute('data-business_whatsapp') || '';
+}
 if (websiteInput) {
     websiteInput.value = button.getAttribute('data-website_url') || '';
 }
@@ -864,9 +882,20 @@ if (tiktokInput) {
         }
     }
 
-    if (googleMapsInput) {
-        googleMapsInput.value = button.getAttribute('data-google_maps_url') || '';
-    }
+   // Set Google Maps
+if (googleMapsInput) {
+    googleMapsInput.value = button.getAttribute('data-google_maps_url') || '';
+}
+
+// Set Beaches
+const selectedBeachIds = (button.getAttribute('data-beach_ids') || '')
+    .split(',')
+    .map(v => v.trim())
+    .filter(v => v !== '');
+
+for (const option of beachesSelect.options) {
+    option.selected = selectedBeachIds.includes(option.value);
+}
 }
 
 });
@@ -929,3 +958,62 @@ function copyText(text){
 </body>
 </html>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+</html>

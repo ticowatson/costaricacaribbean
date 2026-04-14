@@ -1,15 +1,21 @@
 <?php
 session_start();
+
 if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
     header("Location: caribe_vibes_rental_site/admin_rental_overview.php");
     exit;
 }
 
 $error = '';
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $user = $_POST['username'];
-    $pass = $_POST['password'];
-    if ($user === "admin" && $pass === "1234") {
+$valid_user = 'admin';
+$valid_hash = 'PASTE_REAL_HASH_HERE';
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $user = trim($_POST['username'] ?? '');
+    $pass = $_POST['password'] ?? '';
+
+    if ($user === $valid_user && password_verify($pass, $valid_hash)) {
+        session_regenerate_id(true);
         $_SESSION['logged_in'] = true;
         header("Location: caribe_vibes_rental_site/admin_rental_overview.php");
         exit;
@@ -18,7 +24,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>

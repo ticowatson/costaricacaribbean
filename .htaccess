@@ -1,22 +1,51 @@
-# ===============================
-# ENABLE REWRITE ENGINE
+# Block access to .git
+RedirectMatch 404 /\.git
+# Block sensitive files
+RedirectMatch 404 /\.(env|git|svn|hg)
+RedirectMatch 404 \.(sql|bak|old|log|ini|conf|sh|inc|dist)$
+RedirectMatch 404 ^/connect\.php$
 # ===============================
 RewriteEngine On
 
+# Fix old broken restaurant image URLs
+RewriteRule ^restaurants/uploads/restaurants/(.*)$ /uploads/restaurants/$1 [R=301,L]
+
+# Block common scanners and junk paths
+RewriteRule ^developmentserver/metadatauploader - [F,L,NC]
+RewriteRule ^phpmyadmin - [F,L,NC]
+RewriteRule ^pma - [F,L,NC]
+RewriteRule ^wp-admin - [F,L,NC]
+RewriteRule ^wp-login\.php - [F,L,NC]
+RewriteRule ^xmlrpc\.php - [F,L,NC]
+RewriteRule ^vendor/phpunit - [F,L,NC]
+RewriteRule ^\.env - [F,L,NC]
+
+# Block noisy bots
+RewriteCond %{HTTP_USER_AGENT} AhrefsBot [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} SemrushBot [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} MJ12bot [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} DotBot [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} Barkrowler [NC,OR]
+RewriteCond %{HTTP_USER_AGENT} zgrab [NC]
+RewriteRule .* - [F,L]
+
+RewriteRule ^restaurants/uploads/restaurants/(.*)$ /uploads/restaurants/$1 [R=301,L]
+# Redirect old beach URLs
 RewriteCond %{THE_REQUEST} \s/beach/beach\.php\?slug=([a-zA-Z0-9\-]+) [NC]
 RewriteRule ^ /beaches/%1? [R=301,L]
 
-#RewriteCond %{HTTPS} !=on
-#RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+# 1. Force NON-WWW FIRST (works for both http and https)
+RewriteCond %{HTTP_HOST} ^www\.costaricacaribbean\.com$ [NC]
+RewriteRule ^ https://costaricacaribbean.com%{REQUEST_URI} [R=301,L]
 
-#RewriteCond %{HTTP_HOST} ^www\.costaricacaribbean\.com$ [NC]
-#RewriteRule ^ https://costaricacaribbean.com%{REQUEST_URI} [R=301,L]
+# 2. Then force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://costaricacaribbean.com%{REQUEST_URI} [R=301,L]
 
+# 3. Skip real files
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
-
-
 # -------------------------------
 # PRETTY URL ROUTES
 # -------------------------------
