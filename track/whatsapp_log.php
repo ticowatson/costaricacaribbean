@@ -36,11 +36,31 @@ if ($type === '' || ($id <= 0 && $type !== 'platform')) {
   http_response_code(204);
   exit;
 }
+$page = $_POST['page'] ?? '';
 
-$page = substr($_POST['page'] ?? '', 0, 255);
+if (
+    empty($page) ||
+    stripos($page, 'costaricacaribbean.com') === false ||
+    !preg_match('#/(activities|services|restaurants)/#', $page)
+) {
+    http_response_code(204);
+    exit;
+}
+
+$page = substr($page, 0, 255);
+
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+if (
+    empty($referer) ||
+    stripos($referer, 'costaricacaribbean.com') === false
+) {
+    http_response_code(204);
+    exit;
+}
+
 $ip   = substr($_SERVER['REMOTE_ADDR'] ?? '', 0, 45);
 $ua   = substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255);
-
 $stmt = $conn->prepare("
   INSERT INTO whatsapp_clicks (entity_type, entity_id, action, page_url, ip, user_agent)
   VALUES (?, ?, ?, ?, ?, ?)

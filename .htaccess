@@ -7,6 +7,26 @@ RedirectMatch 404 ^/connect\.php$
 # ===============================
 RewriteEngine On
 
+# ===============================
+# Block bad user agents (basic)
+#RewriteCond %{HTTP_REFERER} ^$
+RewriteCond %{HTTP_USER_AGENT} (curl|wget|python|scan|crawler|spider|bot|scrapy|httpclient) [NC]
+RewriteRule ^ - [F,L]
+
+# ===============================
+# Block direct access without referrer (optional protection)
+#RewriteCond %{HTTP_REFERER} ^$
+#RewriteCond %{REQUEST_URI} !^/$
+#RewriteRule ^ - [F,L]
+
+# ===============================
+# Rate limiting (basic protection)
+RewriteCond %{REMOTE_ADDR} ^20\. [OR]
+RewriteCond %{REMOTE_ADDR} ^4\. [OR]
+RewriteCond %{REMOTE_ADDR} ^52\.
+RewriteRule ^ - [F,L]
+
+
 # Fix old broken restaurant image URLs
 RewriteRule ^restaurants/uploads/restaurants/(.*)$ /uploads/restaurants/$1 [R=301,L]
 
